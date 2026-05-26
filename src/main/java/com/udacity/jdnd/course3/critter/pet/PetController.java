@@ -32,7 +32,8 @@ public class PetController {
 
     @GetMapping("/owner/{ownerId}")
     public List<PetDTO> getPetsByOwner(@PathVariable long ownerId) {
-        return petService.getPetsByCustomerId(ownerId).stream()
+        return petService.getPetsByCustomerId(ownerId)
+                .stream()
                 .map(this::convertToPetDTO)
                 .collect(Collectors.toList());
     }

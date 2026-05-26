@@ -10,6 +10,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -56,30 +57,41 @@ public class ScheduleController {
 
     @GetMapping("/pet/{petId}")
     public List<ScheduleDTO> getScheduleForPet(@PathVariable long petId) {
-        return scheduleService.getScheduleForPet(petId).stream()
+        return scheduleService.getScheduleForPet(petId)
+                .stream()
                 .map(this::convertToScheduleDTO)
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/employee/{employeeId}")
     public List<ScheduleDTO> getScheduleForEmployee(@PathVariable long employeeId) {
-        return scheduleService.getScheduleForEmployee(employeeId).stream()
+        return scheduleService.getScheduleForEmployee(employeeId)
+                .stream()
                 .map(this::convertToScheduleDTO)
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/customer/{customerId}")
     public List<ScheduleDTO> getScheduleForCustomer(@PathVariable long customerId) {
-        return scheduleService.getScheduleForCustomer(customerId).stream()
-                .map(this::convertToScheduleDTO)
-                .collect(Collectors.toList());
+        List<Schedule> schedules = scheduleService.getScheduleForCustomer(customerId);
+        List<ScheduleDTO> scheduleDTOList = new ArrayList<>();
+
+        for (Schedule schedule : schedules) {
+            ScheduleDTO dto = convertToScheduleDTO(schedule);
+            scheduleDTOList.add(dto);
+        }
+
+        return scheduleDTOList;
     }
 
     private ScheduleDTO convertToScheduleDTO(Schedule schedule) {
         ScheduleDTO dto = new ScheduleDTO();
         BeanUtils.copyProperties(schedule, dto);
         if (schedule.getEmployees() != null) {
-            dto.setEmployeeIds(schedule.getEmployees().stream().map(Employee::getId).collect(Collectors.toList()));
+            dto.setEmployeeIds(schedule.getEmployees()
+                    .stream()
+                    .map(Employee::getId)
+                    .collect(Collectors.toList()));
         }
         if (schedule.getPets() != null) {
             dto.setPetIds(schedule.getPets().stream().map(Pet::getId).collect(Collectors.toList()));
